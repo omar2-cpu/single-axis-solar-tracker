@@ -1,24 +1,15 @@
 # Single-Axis Solar Tracker
 
-Introduction to Computers (UR112) · Innovation University
+Arduino Uno project for Introduction to Computers (UR112), Innovation University.
 
-## Connections
-
-| Signal | Arduino Uno pin |
-|---|---|
+| Signal | Pin |
+| --- | --- |
 | Left LDR voltage-divider output | A0 |
 | Right LDR voltage-divider output | A1 |
 | Servo signal | D9 |
 
-Connect the servo supply ground to Arduino ground. Use a regulated supply suitable for the servo and observe its rated voltage. Mount the panel on the rotating support.
+Connect Arduino ground to servo supply ground. Use a supply rated for the servo.
 
-## Run
+Open SolarTracker/SolarTracker.ino in Arduino IDE, select Arduino Uno and the port, and upload with the Servo library installed. Observe the panel as you move a light source from one side to the other.
 
-1. Extract the ZIP. Open SolarTracker/SolarTracker.ino in Arduino IDE.
-2. Select Arduino Uno and its serial port. Install the Servo library if it is unavailable, then compile and upload.
-3. Open Serial Monitor at 9600 baud to see A0, A1 and their difference.
-4. Try light from the left and right, equal lighting and low light. Record the actual readings and movement.
-
-## Control logic
-
-The servo starts at 90 degrees and moves in 2-degree steps between 0 and 180. It holds position if the average reading is 100 or less, or if the absolute difference is 50 or less. The loop delays 30 ms between readings.
+The sketch averages 15 readings per sensor, with 5 ms between samples. The servo starts at 90° and moves 1° per iteration when the absolute difference exceeds 70, within 0°–180°. The loop waits 100 ms after each comparison.
