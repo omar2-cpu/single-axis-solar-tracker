@@ -3,32 +3,43 @@
 Servo motor;
 int pos = 90;
 
-const int DARK_LEVEL = 100;
-const int DEADBAND = 50;
+const int LDR1 = A0;
+const int LDR2 = A1;
+const int SERVO_PIN = 9;
+const int DEADBAND = 70;
+const int STEP = 1;
+const int SAMPLES = 15;
+const int MAX_ANGLE = 180;
+const int MIN_ANGLE = 0;
+
+int readAverage(int pin) {
+  long total = 0;
+  for (int i = 0; i < SAMPLES; i++) {
+    total += analogRead(pin);
+    delay(5);
+  }
+  return total / SAMPLES;
+}
 
 void setup() {
-  motor.attach(9);
-  motor.write(pos);
   Serial.begin(9600);
+  motor.attach(SERVO_PIN);
+  motor.write(pos);
+  delay(1000);
 }
 
 void loop() {
-  int left = analogRead(A0);
-  int right = analogRead(A1);
-  int diff = left - right;
+  int sensor1 = readAverage(LDR1);
+  int sensor2 = readAverage(LDR2);
+  int difference = sensor1 - sensor2;
 
-  Serial.print("A0=");
-  Serial.print(left);
-  Serial.print(" A1=");
-  Serial.print(right);
-  Serial.print(" diff=");
-  Serial.println(diff);
-
-  if (left + right > 2 * DARK_LEVEL && abs(diff) > DEADBAND) {
-    if (diff > 0 && pos < 180) pos += 2;
-    else if (diff < 0 && pos > 0) pos -= 2;
+  if (difference > DEADBAND && pos < MAX_ANGLE) {
+    pos += STEP;
+    motor.write(pos);
+  } else if (difference < -DEADBAND && pos > MIN_ANGLE) {
+    pos -= STEP;
     motor.write(pos);
   }
 
-  delay(30);
+  delay(100);
 }
